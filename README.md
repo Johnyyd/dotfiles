@@ -23,6 +23,34 @@ fonts, and the icon/cursor choices.
 
 ## Install on a fresh machine
 
+### One command (no sudo)
+
+```bash
+git clone <this-repo> dotfiles
+cd dotfiles
+./install.sh
+```
+
+`install.sh` works from any checkout path; it does not assume `~/dotfiles`.
+It installs `chezmoi` user-level if missing, writes `sourceDir` to this
+checkout, applies the files, and runs `scripts/bootstrap.sh`. Nothing in
+`/usr/share/omarchy/` is modified.
+
+### Uninstall
+
+```bash
+./uninstall.sh --yes
+```
+
+Restores every managed target, `~/.config/chezmoi/chezmoi.toml`, and the
+`gsettings` values it changed from `~/.local/state/omarchy-macos-dotfiles/`,
+then removes only files this install created. Downloaded assets in
+`~/.local/share` (Inter, WhiteSur) are left in place.
+
+### Manual chezmoi steps
+
+The `install.sh` above wraps these steps:
+
 ```bash
 # 1. chezmoi (static binary, no sudo)
 mkdir -p ~/.local/bin
