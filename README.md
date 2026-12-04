@@ -67,6 +67,9 @@ chezmoi apply
 
 # 4. install the user-level assets and set desktop defaults
 ~/dotfiles/scripts/bootstrap.sh
+
+# 5. rescan plugins and enable installed bar-widget icons without hardcoded ids
+~/dotfiles/scripts/rescan-enable-icons.sh
 ```
 
 Apply the theme itself first (or after — both are independent):

@@ -108,10 +108,14 @@ say "Running user-level asset bootstrap"
 bash "$REPO_DIR/scripts/bootstrap.sh"
 
 # -------------------------------------------------------------- persist
+say "Rescanning shell plugins and enabling installed bar-widget icons"
+if command -v omarchy-shell >/dev/null 2>&1; then
+  bash "$REPO_DIR/scripts/rescan-enable-icons.sh"
+fi
+
 printf '%s\n' "$backup_dir" > "$LATEST_BACKUP"
 
 if command -v hyprctl >/dev/null 2>&1; then hyprctl reload >/dev/null 2>&1 || true; fi
-if command -v omarchy-restart-shell >/dev/null 2>&1; then omarchy-restart-shell >/dev/null 2>&1 || true; fi
 
 say "Installed. Uninstall with: $REPO_DIR/uninstall.sh --yes"
 say "Backup kept at: $backup_dir"
