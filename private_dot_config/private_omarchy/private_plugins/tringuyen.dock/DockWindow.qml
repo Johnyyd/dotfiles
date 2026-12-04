@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -47,7 +48,7 @@ PanelWindow {
   // maximized windows stop above it instead of underneath it.
   readonly property int reserved: shown && !autohide ? slotSize + gap * 2 + Style.spacing.sm * 2 : 0
   property bool revealed: false
-  readonly property bool menuOpen: menuItem !== null || settingsMenu
+  readonly property bool menuOpen: menuItem !== null || settingsMenu || trashMenu
   readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || insertIndex >= 0)
   readonly property bool contentShown: shown && !tucked
 
@@ -143,6 +144,9 @@ PanelWindow {
   property Item menuSlot: null
   // The apps button's menu: where the dock sits and whether it hides.
   property bool settingsMenu: false
+  // The Trash slot's menu, and whether the trash can holds anything.
+  property bool trashMenu: false
+  property bool trashHasItems: false
 
   onWorkspaceIdChanged: if (dock) dock.readMode(workspaceId)
   onShownChanged: {
@@ -150,10 +154,14 @@ PanelWindow {
     closeMenu()
     window.revealed = false
   }
-  Component.onCompleted: if (dock) dock.readMode(workspaceId)
+  Component.onCompleted: {
+    if (dock) dock.readMode(workspaceId)
+    if (!trashProbe.running) trashProbe.running = true
+  }
 
   function openMenu(item, slot) {
     window.settingsMenu = false
+    window.trashMenu = false
     window.menuItem = item
     window.menuSlot = slot
   }
@@ -161,7 +169,27 @@ PanelWindow {
   function openSettingsMenu(slot) {
     window.menuItem = null
     window.settingsMenu = true
+    window.trashMenu = false
     window.menuSlot = slot
+  }
+
+  function openTrashMenu(slot) {
+    window.menuItem = null
+    window.settingsMenu = false
+    window.trashMenu = true
+    window.menuSlot = slot
+    if (!trashProbe.running) trashProbe.running = true
+  }
+
+  // macOS opens the Trash in Finder; Nautilus has the same place.
+  function openTrash() {
+    Util.execDetached("nautilus trash:///")
+    trashProbe.running = true
+  }
+
+  function emptyTrash() {
+    Util.execDetached("gio trash --empty")
+    trashProbe.running = true
   }
 
   function settleShifts() {
@@ -180,6 +208,7 @@ PanelWindow {
   function closeMenu() {
     window.menuItem = null
     window.settingsMenu = false
+    window.trashMenu = false
     window.menuSlot = null
     if (window.autohide) hideTimer.restart()
   }
@@ -225,6 +254,7 @@ PanelWindow {
 
     Region { item: window.shown && window.autohide ? edgeTrigger : null }
     Region { item: menu.visible ? menu : null }
+    Region { item: trashMenuSurface.visible ? trashMenuSurface : null }
   }
 
   onAutohideChanged: window.revealed = false
@@ -267,6 +297,23 @@ PanelWindow {
     active: window.menuOpen
     windows: [window]
     onCleared: window.closeMenu()
+  }
+
+  // Whether the trash can is full decides which icon it draws. A short poll is
+  // enough: the trash only changes when the user deletes something.
+  Process {
+    id: trashProbe
+    command: ["sh", "-c", "find \"$HOME/.local/share/Trash/files\" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null"]
+    stdout: StdioCollector {
+      onStreamFinished: window.trashHasItems = text.trim().length > 0
+    }
+  }
+
+  Timer {
+    interval: 3000
+    repeat: true
+    running: true
+    onTriggered: if (!trashProbe.running) trashProbe.running = true
   }
 
   Item {
@@ -343,7 +390,7 @@ PanelWindow {
     Grid {
       id: slots
       anchors.centerIn: parent
-      columns: window.vertical ? 1 : appRepeater.count + 1
+      columns: window.vertical ? 1 : appRepeater.count + 3
 
       AppsSlot {}
 
@@ -353,6 +400,10 @@ PanelWindow {
 
         delegate: AppSlot {}
       }
+
+      DockSeparator {}
+
+      TrashSlot {}
     }
   }
 
@@ -593,6 +644,56 @@ PanelWindow {
     }
   }
 
+  // The faint rule macOS places between the apps and the Trash.
+  component DockSeparator: Item {
+    width: window.vertical ? window.slotSize : Math.round(window.iconSize * 0.34)
+    height: window.vertical ? Math.round(window.iconSize * 0.34) : window.slotSize
+
+    Rectangle {
+      anchors.centerIn: parent
+      width: window.vertical ? Math.round(window.iconSize * 0.55) : 1
+      height: window.vertical ? 1 : Math.round(window.iconSize * 0.55)
+      radius: width / 2
+      color: Qt.rgba(1, 1, 1, 0.35)
+    }
+  }
+
+  // The Trash sits past the separator, the way macOS puts it at the far end.
+  component TrashSlot: Slot {
+    id: trashSlot
+
+    // The separator has no slot of its own, so the Trash counts straight on
+    // from the last app and magnifies with it.
+    slotIndex: appRepeater.count + 1
+    z: trashSlot.hovered ? 1 : 0
+
+    Image {
+      x: window.iconInset
+      y: window.iconInset
+      width: window.iconSize
+      height: window.iconSize
+      sourceSize: Qt.size(window.iconSize * 2, window.iconSize * 2)
+      source: Quickshell.iconPath(window.trashHasItems ? "user-trash-full" : "user-trash", true)
+      fillMode: Image.PreserveAspectFit
+      asynchronous: true
+      smooth: true
+      mipmap: true
+      scale: window.magnifyFor(trashSlot.slotIndex)
+      transformOrigin: window.popOrigin
+
+      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
+    mouse.onClicked: function(event) {
+      if (event.button === Qt.RightButton) {
+        window.openTrashMenu(trashSlot)
+        return
+      }
+      window.closeMenu()
+      window.openTrash()
+    }
+  }
+
   BorderSurface {
     id: menu
 
@@ -652,6 +753,38 @@ PanelWindow {
         visible: menu.running
         text: Commons.I18n.t("dock.quit")
         onTriggered: window.dock.quit(menu.item)
+      }
+    }
+  }
+
+  BorderSurface {
+    id: trashMenuSurface
+
+    visible: window.contentShown && window.trashMenu
+    width: Math.max(Style.space(140), trashMenuColumn.implicitWidth) + padding * 2
+    height: trashMenuColumn.implicitHeight + padding * 2
+    x: window.popupX(window.menuSlot, trashMenuSurface)
+    y: window.popupY(window.menuSlot, trashMenuSurface)
+    radius: Style.cornerRadius
+    color: Commons.Color.popups.background
+    borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Style.normalBorderWidth)
+    padding: Style.spacing.sm
+
+    Column {
+      id: trashMenuColumn
+      x: trashMenuSurface.contentLeftInset
+      y: trashMenuSurface.contentTopInset
+      width: trashMenuSurface.width - trashMenuSurface.contentLeftInset - trashMenuSurface.contentRightInset
+
+      MenuRow {
+        text: "Open Trash"
+        onTriggered: window.openTrash()
+      }
+
+      MenuRow {
+        visible: window.trashHasItems
+        text: "Empty Trash…"
+        onTriggered: window.emptyTrash()
       }
     }
   }
