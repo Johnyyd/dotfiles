@@ -84,6 +84,14 @@ PanelWindow {
   property point dropPoint
   // Where an app dragged in from the app grid would land, or -1.
   property int insertIndex: -1
+  // The slot under the pointer, counted from the all-apps button at 0, for
+  // macOS-style magnification of the hovered icon and its neighbours.
+  property int hoveredSlot: -1
+  function magnifyFor(slotIndex) {
+    if (hoveredSlot < 0) return 1
+    var distance = Math.abs(slotIndex - hoveredSlot)
+    return distance === 0 ? 1.20 : distance === 1 ? 1.08 : 1
+  }
 
   // Where this window sits on its screen, which a point from the app grid's
   // fullscreen surface is given in: against its edge, clear of the space
@@ -356,6 +364,11 @@ PanelWindow {
     property bool hovered: mouse.containsMouse && !window.hoverStale && !window.dragging
     property bool pressed: mouse.pressed
     property alias mouse: mouse
+    property int slotIndex: -1
+    onHoveredChanged: {
+      if (hovered) window.hoveredSlot = slotIndex
+      else if (window.hoveredSlot === slotIndex) window.hoveredSlot = -1
+    }
 
     width: window.slotSize
     height: window.slotSize
@@ -373,6 +386,8 @@ PanelWindow {
     id: appsSlot
 
     property real displayedShift: window.insertIndex >= 0 ? -window.slotSize / 2 : 0
+    slotIndex: 0
+    z: appsSlot.hovered ? 1 : 0
 
     Behavior on displayedShift {
       enabled: window.animateShifts
@@ -399,7 +414,7 @@ PanelWindow {
       y: window.iconInset
       width: window.iconSize
       height: window.iconSize
-      scale: appsSlot.hovered ? 1.15 : 1
+      scale: appsSlot.hovered ? 1.20 : window.magnifyFor(0)
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
@@ -443,6 +458,7 @@ PanelWindow {
 
     required property int index
     required property string key
+    slotIndex: index + 1
     readonly property var modelData: window.dock ? window.dock.itemFor(key) : null
     readonly property bool launching: !!window.dock && window.dock.isLaunching(key)
     readonly property bool lifted: window.dragIndex === index
@@ -468,7 +484,7 @@ PanelWindow {
       NumberAnimation { duration: Style.duration(150); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut }
     }
 
-    z: lifted ? 1 : 0
+    z: lifted ? 2 : (window.hoveredSlot === slotIndex ? 1 : 0)
 
     // The slot, and the pointer handling in it, stays where it is; only the
     // icon moves. Reading the pointer through a slot that moves with it would
@@ -547,7 +563,7 @@ PanelWindow {
         x: window.vertical ? 0 : appSlot.displayedShift
         y: window.vertical ? appSlot.displayedShift : 0
       }
-      scale: appSlot.lifted || appSlot.hovered ? 1.15 : 1
+      scale: appSlot.lifted ? 1.15 : window.magnifyFor(appSlot.slotIndex)
       transformOrigin: window.popOrigin
 
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
