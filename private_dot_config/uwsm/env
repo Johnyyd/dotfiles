@@ -1,0 +1,5 @@
+# macOS-style cursor for the whole Wayland session.
+export XCURSOR_THEME=WhiteSur-cursors
+export XCURSOR_SIZE=24
+export HYPRCURSOR_THEME=WhiteSur-cursors
+export HYPRCURSOR_SIZE=24

@@ -1,0 +1,79 @@
+{
+  "bar": {
+    "background": "glassy",
+    "layout": {
+      "center": [],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "tringuyen.apple-menu"
+        },
+        {
+          "id": "omarchy.active-window",
+          "maxWidth": 320
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.power",
+          "showPercentage": false
+        },
+        {
+          "format": "ddd MMM d  h:mm AP",
+          "id": "omarchy.clock"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "cloneSourceRestores": [
+    "tringuyen.dock"
+  ],
+  "disabledPlugins": [
+    "omarchy.dock"
+  ],
+  "dock": {
+    "autohide": false,
+    "pinned": [
+      "org.gnome.Nautilus",
+      "chromium",
+      "com.mitchellh.ghostty",
+      "com.microsoft.VSCode",
+      "stably-orca"
+    ],
+    "position": "bottom"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [
+    {
+      "id": "tenzin.live-wallpaper"
+    },
+    {
+      "id": "io.github.zharinov.super-w-wait"
+    },
+    {
+      "id": "tringuyen.dock"
+    }
+  ],
+  "version": 1
+}
