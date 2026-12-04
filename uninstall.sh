@@ -88,6 +88,19 @@ fi
 
 if command -v fc-cache >/dev/null 2>&1; then fc-cache -f >/dev/null 2>&1 || true; fi
 if command -v hyprctl >/dev/null 2>&1; then hyprctl reload >/dev/null 2>&1 || true; fi
+
+# Only undo widgets owned by this dotfiles repo. Restored shell.json already
+# restores layout; disabling must not touch other installed plugins or ~/dotfiles.
+if command -v omarchy >/dev/null 2>&1; then
+  omarchy plugin disable tringuyen.apple-menu >/dev/null 2>&1 || true
+  omarchy plugin disable tringuyen.dock >/dev/null 2>&1 || true
+fi
+if command -v omarchy-shell >/dev/null 2>&1; then
+  omarchy-shell shell setPluginEnabled tringuyen.apple-menu false >/dev/null 2>&1 || true
+  omarchy-shell shell setPluginEnabled tringuyen.dock false >/dev/null 2>&1 || true
+  omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+fi
+
 if command -v omarchy-restart-shell >/dev/null 2>&1; then omarchy-restart-shell >/dev/null 2>&1 || true; fi
 
 rm -rf -- "$backup_dir"
