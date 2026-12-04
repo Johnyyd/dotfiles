@@ -5,7 +5,7 @@
 set -u
 
 case "${1:-}" in
-  *macos*) ;;
+  *[Mm]acos*) ;;
   *) exit 0 ;;
 esac
 
