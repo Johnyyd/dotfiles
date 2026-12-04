@@ -45,7 +45,7 @@ PanelWindow {
   readonly property bool autohide: !!dock && dock.autohide
   // When visible, reserve the strip the dock body occupies so tiled and
   // maximized windows stop above it instead of underneath it.
-  readonly property int reserved: shown && !autohide ? slotSize + gap * 2 : 0
+  readonly property int reserved: shown && !autohide ? slotSize + gap * 2 + Style.spacing.sm * 2 : 0
   property bool revealed: false
   readonly property bool menuOpen: menuItem !== null || settingsMenu
   readonly property bool tucked: autohide && !(revealed || menuOpen || dragging || insertIndex >= 0)
