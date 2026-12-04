@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "opaque",
     "layout": {
       "center": [],
       "centerBegin": [],
@@ -12,6 +12,9 @@
         {
           "id": "omarchy.active-window",
           "maxWidth": 320
+        },
+        {
+          "id": "tenzin.live-wallpaper"
         }
       ],
       "right": [
@@ -27,21 +30,45 @@
           "id": "omarchy.keyboard-layout"
         },
         {
-          "id": "omarchy.network"
+          "id": "omarchy.power",
+          "showPercentage": false
+        },
+        {
+          "id": "dizziee.system-updates"
+        },
+        {
+          "id": "im0001gt.screens"
+        },
+        {
+          "id": "io.github.avillagran.omarchy-control-panel"
+        },
+        {
+          "id": "io.github.juancasanueva.plugin-manager"
+        },
+        {
+          "id": "io.github.majkelll.omarchy-docker"
+        },
+        {
+          "id": "io.github.randazraik.xray"
+        },
+        {
+          "id": "meviusisback.hw-monitor"
         },
         {
           "id": "omarchy.bluetooth"
         },
         {
-          "id": "omarchy.audio"
+          "id": "omarchy.network"
         },
         {
-          "id": "omarchy.power",
-          "showPercentage": false
+          "id": "omarchy.audio"
         },
         {
           "format": "ddd MMM d  h:mm AP",
           "id": "omarchy.clock"
+        },
+        {
+          "id": "jankeesvw.notification-center"
         }
       ],
       "tray": []
@@ -59,9 +86,9 @@
     "pinned": [
       "org.gnome.Nautilus",
       "chromium",
+      "stably-orca",
       "com.mitchellh.ghostty",
-      "com.microsoft.VSCode",
-      "stably-orca"
+      "com.microsoft.VSCode"
     ],
     "position": "bottom"
   },
