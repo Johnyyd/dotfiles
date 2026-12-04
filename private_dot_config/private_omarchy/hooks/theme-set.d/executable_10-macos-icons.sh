@@ -1,8 +1,13 @@
 #!/bin/bash
 # Keep the user-installed macOS icon and cursor themes after an Omarchy theme
-# switch: each theme ships its own icon-theme and the session would otherwise
-# fall back to Yaru on the next theme set.
+# switch, but only while the macOS theme is the one being set: every other
+# theme should keep the icon-theme it ships.
 set -u
+
+case "${1:-}" in
+  *macos*) ;;
+  *) exit 0 ;;
+esac
 
 if [ -d "$HOME/.local/share/icons/WhiteSur" ]; then
   gsettings set org.gnome.desktop.interface icon-theme "WhiteSur"
