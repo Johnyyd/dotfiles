@@ -16,7 +16,12 @@
       ],
       "right": [
         {
-          "id": "omarchy.indicators"
+          "id": "omarchy.indicators",
+          "items": [
+            "ScreenRecording",
+            "Dnd",
+            "NightLight"
+          ]
         },
         {
           "id": "omarchy.keyboard-layout"

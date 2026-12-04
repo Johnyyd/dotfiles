@@ -87,6 +87,17 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "easeOut
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 96%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.2, bezier = "easeOutQuint", style = "popin 96%" })
 
+-- macOS has no focus ring: windows are separated by gaps and shadows, not a
+-- coloured border. The shadow stays as the only focus cue.
+hl.config({
+  general = { border_size = 0 },
+  decoration = {
+    active_opacity = 1.0,
+    inactive_opacity = 0.98,
+    dim_inactive = false,
+  },
+})
+
 -- Frosted glass behind the macOS dock shelf, matching the glassy bar.
 hl.layer_rule({
   match = { namespace = "^omarchy-dock$" },
